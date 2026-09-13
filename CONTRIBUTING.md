@@ -42,16 +42,34 @@ In the current phase of development, the design of Qonscious will change often. 
 3. Choose version bump:
    - Feature: MINOR
    - Bugfix: PATCH
-4. Tag for TestPyPI (optional): `git tag vX.Y.Z-rc.1 && git push origin vX.Y.Z-rc.1`
-5. Verify installation from TestPyPI.
-6. Tag final: `git tag vX.Y.Z && git push origin vX.Y.Z`
-7. Create GitHub Release and paste CHANGELOG entries.
+4. Update version in toml file
+5. Commit those changes (do not yet push)
+6. Tag: `git tag vX.Y.Z && git push origin vX.Y.Z`
+7. Push to main
+8. Manually run CI action and iof tests pass, then manually run the release action
 
 Git: use v prefix for clarity: e.g., v0.1.0.
 
 We use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) (feat:, fix:, docs:, refactor:…) to evantually enable automated version bump.
 
 # 6.	Development notes
+
+## Setting up dependencies
+
+This project is organized with a [pyproject.toml](https://packaging.python.org/en/latest/guides/writing-pyproject-toml/) file, so there is no longer a need for a requirements.txt file.
+
+Python version is set in .python-version
+
+We recommend working in a Python virtual environment. The following snippet of code provides examples of most of the tasks you'll need to complete. 
+
+```bash
+python -m venv .venv 
+source .venv/bin/activate
+pip install -U pip wheel
+pip install -e ".[dev,notebooks,viz,docs]" # you can leave notebooks and viz out if you are only working on the framework.
+```
+
+The **-e flag** in pip install tells pip to install Qonscious as a dependency so you can import from any Jupyter notebook working on the same venv while letting you edit the framework.
 
 ## Typing
 
@@ -76,28 +94,41 @@ ruff format .
 
 Make sure that any extensions/improvement/changes you contribute are covered by unit tests.
 
-Mark test methods that interact with IBM's backend (thus requiring a token) with the annotation `@pytest.mark.ibm_token_required`
+Mark test methods that interact with IBM's backend (thus requiring a token) with the annotation `@pytest.mark.ibm_token_required` or `@pytest.mark.ionq_apikey_required` if they interact with IONQ's backend. 
 
 Use:
 * `pytest` : to run all tests
-* `pytest -m "not (ibm_token_required or ionq_apikey_required)"` : to only run tests that to not interact with IBM's or IONQ`sbackend
+* `pytest -m "not (ibm_token_required or ionq_apikey_required)"` : to only run tests that to not interact with IBM's or IONQ`s or QUAFU's backend
 * `pytest -m "ibm_token_required"` : to only run tests that that do interact with IBM's backend
 * `pytest -m "ionq_apikey_required"` : to only run tests that that do interact with IONQ'S backend
-
+* `pytest -m "quafu_apikey_required"` : to only run tests that that do interact with QUAFU's backend
 
 ## VisualStudio Code
 
 There is a _vscode_example_settings.json file that you can rename to .vscode/settings.json . It provides most default settings that help VSC find tests, work with notebooks, etc. 
 
+
+## ruff
+
+pyproject.toml includes default configurations for ruff (linting, etc.). Ruff is part of the [dev] dependencies.
+
+To use ruff from the command line (and let ruff format and tidy up code),  do as follows:
+
+```python
+ruff check . --fix
+ruff format .
+```
+
+## pyright
+
+This project uses pyright as a typechecker (In VSCode it will work via PyLance).
+
+Settings are defined in pyrightconfig.json
+
+
 # Keep documentation up to date
 
 We use mkdocs + mkdocstrings to generate documentation.
-
-## One-time setup
-- Install deps: `pip install -e ".[docs]"` (or `pip install mkdocs mkdocs-material mkdocstrings[python]`)
-- Ensure you have:
-  - `mkdocs.yml` at repo root
-  - `docs/index.md`, `docs/reference/index.md` (with `::: qonscious`)
 
 ## Write good docstrings + type hints
 - Use [Google style](https://sphinxcontrib-napoleon.readthedocs.io/en/latest/example_google.html) consistently.

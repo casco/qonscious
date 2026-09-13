@@ -20,6 +20,9 @@ if TYPE_CHECKING:
 
 
 class IBMSamplerAdapter(BackendAdapter):
+    """Adapter to use IBM Quantum SamplerV2 as a remote backend.
+    We can also use this to adapt the FakeXX backends"""
+
     def __init__(self, backend):
         self.backend = backend
 
@@ -28,6 +31,22 @@ class IBMSamplerAdapter(BackendAdapter):
         """Simply provide your IBM Quantum token to get an adaptor on the least busy backend."""
         service = QiskitRuntimeService(channel="ibm_quantum_platform", token=token)
         return cls(service.least_busy(operational=True, simulator=False))
+
+    @classmethod
+    def backend_named(cls, name, token) -> Self:
+        """Get an adapter on a named backend."""
+        service = QiskitRuntimeService(channel="ibm_quantum_platform", token=token)
+        return cls(service.backend(name=name))
+
+    @classmethod
+    def all_available_backends(
+        cls,
+        token,
+        **kwargs,
+    ) -> list[Self]:
+        """Get a list of adapters to backends available for the account with the provided token."""
+        service = QiskitRuntimeService(channel="ibm_quantum_platform", token=token)
+        return [cls(backend) for backend in service.backends(**kwargs)]
 
     @cached_property
     def _backend_configuration(self):
@@ -56,6 +75,10 @@ class IBMSamplerAdapter(BackendAdapter):
     def t2s(self) -> dict[int, float]:
         n_qubits = self._backend_configuration.n_qubits
         return {i: self._backend_properties.t2(i) for i in range(n_qubits)}
+
+    @property
+    def name(self) -> str:
+        return self.backend.name
 
     def run(self, circuit: QuantumCircuit, **kwargs) -> ExperimentResult:
         kwargs.setdefault("shots", 1024)

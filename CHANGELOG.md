@@ -4,21 +4,24 @@ Example content to imitate
 All notable changes to this project will be documented in this file.
 The format is based on Keep a Changelog and this project adheres to Semantic Versioning.
 
-## [0.0.1] - 2025-09-02
+## [0.1.4] - 2025-11-17
 
-First version that shows all of Qonscions in a clear and almost mature way.
-APIs and desing will still be changed. 
+- added Grover FOM
+- added notebook with example of Grover FOM
 
+## [0.1.3] - 2025-10-10
+
+minor fixes
 ### Added
-- Documentation that is deployed automatically to github pages
+- Nothing
 
 ### Changed
-- Package organization was improved with learnability in mind
+- Reorganized CHSH demo
 
 ### Fixed
-- Few bugs.
+- missing export
+
 
 ### Comming
-- Document result types
-- Actions can be chained (thus, we would get a collection of QuonsciousResults)
+- N/A
 
